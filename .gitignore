@@ -1,0 +1,3 @@
+# build.sh's output: the module, the pages, the extension, the packs.
+/dist/
+/target/

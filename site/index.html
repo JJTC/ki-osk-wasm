@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=overlays-content">
+<title>ki-osk, in the browser</title>
+<link rel="stylesheet" href="ki-osk.css">
+<style>
+  :root { color-scheme: light dark; --fg: #1d1e21; --muted: #5d6068; --bg: #f6f7f9; --card: #ffffff; --edge: #d5d8de; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #e8e9ec; --muted: #a3a6ad; --bg: #141517; --card: #1d1e21; --edge: #34363b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, "Noto Sans", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  p { margin: 0 0 16px; color: var(--muted); }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  textarea, input, select { width: 100%; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; }
+  textarea { min-height: 7.5em; resize: vertical; }
+  .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+  .row > div { flex: 1 1 200px; }
+  #stats { color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 8px; }
+  #status { color: var(--muted); }
+  #status.error { color: #c62828; }
+  details { margin-top: 24px; }
+  pre { white-space: pre-wrap; max-height: 40vh; overflow: auto; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: 12px; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ki-osk</h1>
+  <p>An on-screen keyboard for kiosks, here in your browser: the same engine as the Wayland and Android keyboards, built to WebAssembly. Word suggestions, autocorrect, glide typing and the Chinese, Japanese and Korean composers run on this page; nothing you type leaves it.</p>
+  <p id="status">Loading the keyboard and its language packs…</p>
+  <label for="text">Type here</label>
+  <textarea id="text" placeholder="Tap the keys below"></textarea>
+  <div class="row">
+    <div>
+      <label for="search">A search field</label>
+      <input id="search" type="search" placeholder="Search">
+    </div>
+    <div>
+      <label for="layout">Layout</label>
+      <select id="layout" disabled></select>
+    </div>
+  </div>
+  <div id="stats"></div>
+  <details>
+    <summary>Licences of the language data</summary>
+    <pre id="notices"></pre>
+  </details>
+</main>
+<script type="module">
+  import { createKeyboard } from "./ki-osk.js";
+
+  const status = document.getElementById("status");
+  const text = document.getElementById("text");
+  const picker = document.getElementById("layout");
+  const stats = document.getElementById("stats");
+  try {
+    // Every layout the site serves, the globe key going through them.
+    const probe = await (await fetch("release.json")).json();
+    const served = new Set(await (await fetch("packs/served.json")).json());
+    const layouts = probe.packs
+      .filter((p) => served.has(p.id))
+      .flatMap((p) => p.components.filter((c) => c.kind === "layout").map((c) => c.path.slice(8, -5)))
+      .filter((id) => id !== "emoji");
+    const first = ["us", ...layouts.filter((l) => l !== "us")].filter((l) => layouts.includes(l));
+    const osk = await createKeyboard({ layouts: first, layout: "us", packs: [...served] });
+    window.osk = osk;
+    for (const id of osk.layouts()) picker.add(new Option(id, id));
+    picker.value = "us";
+    picker.disabled = false;
+    picker.addEventListener("change", () => {
+      text.focus();
+      osk.setLayout(picker.value);
+    });
+    document.getElementById("notices").textContent = osk.notices();
+    // Room for the keyboard under the page.
+    new ResizeObserver(() => (document.body.style.paddingBottom = `${osk.root.offsetHeight}px`)).observe(osk.root);
+    const count = () => {
+      const chars = [...text.value].length;
+      const saved = chars > 0 ? Math.round((1 - osk.taps / chars) * 100) : 0;
+      stats.textContent = `${osk.taps} taps for ${chars} characters${chars > 0 ? `: ${saved}% fewer than one a character` : ""}`;
+    };
+    text.addEventListener("input", count);
+    osk.root.addEventListener("pointerup", () => setTimeout(count));
+    status.textContent = `Data release ${osk.data.version()}: ${osk.layouts().length} layouts.`;
+    text.focus();
+    count();
+  } catch (e) {
+    status.textContent = `The keyboard did not load: ${e.message ?? e}`;
+    status.classList.add("error");
+    throw e;
+  }
+</script>
+</body>
+</html>

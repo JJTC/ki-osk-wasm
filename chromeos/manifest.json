@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "ki-osk",
+  "version": "0.1.0",
+  "description": "ki-osk's composers (Pinyin, Jyutping, kana-kanji, Hangul, Hindi from Latin letters) and English word suggestions, as a ChromeOS input method.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "input"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "input_components": [
+    {
+      "name": "ki-osk: English with suggestions",
+      "id": "ki-osk-us",
+      "language": "en-US",
+      "layouts": [
+        "us"
+      ]
+    },
+    {
+      "name": "ki-osk: Pinyin",
+      "id": "ki-osk-cn-pinyin",
+      "language": "zh-CN",
+      "layouts": [
+        "us"
+      ]
+    },
+    {
+      "name": "ki-osk: Jyutping",
+      "id": "ki-osk-yue-jyutping",
+      "language": "zh-HK",
+      "layouts": [
+        "us"
+      ]
+    },
+    {
+      "name": "ki-osk: kana-kanji",
+      "id": "ki-osk-jp-romaji",
+      "language": "ja",
+      "layouts": [
+        "us"
+      ]
+    },
+    {
+      "name": "ki-osk: Hangul",
+      "id": "ki-osk-kr-2set",
+      "language": "ko",
+      "layouts": [
+        "us"
+      ]
+    },
+    {
+      "name": "ki-osk: Hindi from Latin letters",
+      "id": "ki-osk-hi-abc",
+      "language": "hi",
+      "layouts": [
+        "us"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[package]
+name = "ki-osk-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+description = "ki-osk in the browser: the keyboard session behind a web page's on-screen keyboard, a ChromeOS input method and a page to try it on."
+
+# A workspace of its own: it is built for wasm32 by build.sh.
+[workspace]
+
+[lib]
+# cdylib: the module browsers load; rlib: the host tests.
+crate-type = ["cdylib", "rlib"]
+
+# ki-osk's keyboard session and core, from a ki-osk checkout beside this
+# repository (../ki-osk), as ki-osk-wayland and ki-osk-android take them.
+[dependencies]
+osk-engine = { path = "../ki-osk/crates/osk-engine" }
+osk-core = { path = "../ki-osk/crates/osk-core" }
+# The packs' format, with what installing one needs: every file fetched
+# is checked against the release's index. The osk-data osk-core takes.
+osk-data = { git = "https://github.com/jjtc/ki-osk-lang-content", tag = "v0.1.0", features = ["install"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+# The binding's JavaScript side is written by the wasm-bindgen CLI, which
+# must be this version exactly (build.sh checks).
+wasm-bindgen = "=0.2.125"
+
+[profile.release]
+# A module a page downloads: small before fast.
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

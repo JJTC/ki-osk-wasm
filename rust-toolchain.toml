@@ -1,0 +1,6 @@
+[toolchain]
+# The toolchain ki-osk pins (its rust-toolchain.toml, beside this
+# repository), with the target browsers run: WebAssembly.
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]

@@ -1,0 +1,141 @@
+/* ki-osk for the web: the keyboard ki-osk.js draws. Every box is placed at
+   the engine's own rects; this file only says how they look. A page can
+   restyle it through the custom properties below. */
+
+.ki-osk {
+  --osk-bg: #d5d8de;
+  --osk-key: #ffffff;
+  --osk-special: #b8bdc6;
+  --osk-label: #1d1e21;
+  --osk-pressed: #1d1e21;
+  --osk-pressed-label: #ffffff;
+  --osk-armed: #3f6fd1;
+  --osk-armed-label: #ffffff;
+  --osk-strip: #eceef1;
+  --osk-popup: #ffffff;
+  --osk-trail: #3f6fd1;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  background: var(--osk-bg);
+  color: var(--osk-label);
+  font-family: system-ui, "Noto Sans", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ki-osk {
+    --osk-bg: #1d1e21;
+    --osk-key: #3b3d42;
+    --osk-special: #2b2d31;
+    --osk-label: #e8e9ec;
+    --osk-pressed: #e8e9ec;
+    --osk-pressed-label: #1d1e21;
+    --osk-strip: #26282c;
+    --osk-popup: #46484e;
+  }
+}
+
+.ki-osk[hidden] {
+  display: none;
+}
+
+/* Docked at the bottom of the window, when the page gives it no place. */
+.ki-osk-docked {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483000;
+}
+
+.ki-osk-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  background: var(--osk-strip);
+  border-bottom: 1px solid rgb(0 0 0 / 0.12);
+}
+
+.ki-osk-keys,
+.ki-osk-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ki-osk-strip,
+.ki-osk-keys,
+.ki-osk-trail,
+.ki-osk-popup,
+.ki-osk-cell,
+.ki-osk-key {
+  pointer-events: none;
+}
+
+.ki-osk-cell,
+.ki-osk-key {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.ki-osk-cell {
+  padding: 0 6px;
+  text-overflow: ellipsis;
+}
+
+.ki-osk-cell + .ki-osk-cell {
+  border-left: 1px solid rgb(127 127 127 / 0.3);
+}
+
+.ki-osk-key {
+  border-radius: 6px;
+  background: var(--osk-key);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+
+.ki-osk-key.special {
+  background: var(--osk-special);
+}
+
+.ki-osk-key.armed {
+  background: var(--osk-armed);
+  color: var(--osk-armed-label);
+}
+
+.ki-osk-key.pressed {
+  background: var(--osk-pressed);
+  color: var(--osk-pressed-label);
+}
+
+.ki-osk-popup {
+  position: absolute;
+  border-radius: 8px;
+  background: var(--osk-popup);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+}
+
+.ki-osk-popup[hidden] {
+  display: none;
+}
+
+.ki-osk-trail polyline {
+  fill: none;
+  stroke: var(--osk-trail);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}

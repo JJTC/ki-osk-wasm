@@ -1,0 +1,2 @@
+# Names the docs say as they are written.
+doc-valid-idents = ["ChromeOS", "WebAssembly", "JavaScript", ".."]

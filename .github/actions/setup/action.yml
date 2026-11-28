@@ -1,0 +1,57 @@
+name: Set up the ki-osk-wasm build environment
+description: >
+  Checks out ki-osk beside this repository (the module takes osk-engine
+  and osk-core from it by path), installs the Alpine packages the build
+  needs and restores the cargo cache. Runs inside the `rust:<ver>-alpine`
+  container the CI jobs declare. Expects this repository checked out in
+  `ki-osk-wasm/`.
+
+inputs:
+  cache-key:
+    description: Distinguishes this job's cargo cache from the others.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # ki-osk's main branch: the engine the module is built from.
+    - uses: actions/checkout@v7
+      with:
+        repository: JJTC/ki-osk
+        path: ki-osk
+
+    - name: Install build dependencies
+      shell: sh
+      run: |
+        set -eu
+        # A C compiler and musl's headers for the linker and the host's
+        # build scripts; git for cargo's git dependency (osk-data, by tag).
+        apk add --no-cache musl-dev gcc git
+        # GNU tar and zstd for actions/cache, which saves with options
+        # busybox's tar does not have (`--posix`).
+        apk add --no-cache tar zstd
+
+    # In ki-osk-wasm/, where rustup adds the wasm32 target
+    # rust-toolchain.toml names.
+    - name: Show toolchain
+      shell: sh
+      working-directory: ki-osk-wasm
+      run: |
+        set -eu
+        rustc --version
+        cargo --version
+
+    - uses: actions/cache@v6
+      with:
+        # CARGO_HOME is redirected into the workspace (see the workflow's
+        # env block) because the rust image's default lives outside it at
+        # /usr/local/cargo, which the cache action cannot reach.
+        path: |
+          .cargo-home/registry/index
+          .cargo-home/registry/cache
+          .cargo-home/git/db
+          ki-osk-wasm/target
+          ki-osk/target
+        key: cargo-alpine-${{ inputs.cache-key }}-${{ hashFiles('**/Cargo.lock') }}
+        restore-keys: |
+          cargo-alpine-${{ inputs.cache-key }}-
